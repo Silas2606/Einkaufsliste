@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wocheneinkauf</title>
+<meta name="description" content="Der gemeinsame Einkaufsplan der Familie">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#f3f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121713" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Einkauf">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="start" hidden>
+  <img src="icons/icon-192.png" alt="" width="72" height="72">
+  <h1>Wocheneinkauf</h1>
+  <p id="startText">Eine Liste für die ganze Familie. Jeder trägt ein, was fehlt, und alle sehen sofort, was noch zu besorgen ist.</p>
+
+  <form id="fBeitreten">
+    <h2>Ich habe eine Einladung</h2>
+    <label for="bCode">Familien-Code</label>
+    <input id="bCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required>
+    <button class="haupt">Weiter</button>
+  </form>
+
+  <form id="fName" hidden>
+    <h2 id="nTitel"></h2>
+    <div class="chips" id="nBekannt"></div>
+    <label for="bName">Dein Name</label>
+    <input id="bName" maxlength="20" autocomplete="given-name" required>
+    <button class="haupt">Beitreten</button>
+    <button type="button" class="leise" id="nZurueck">Anderer Code</button>
+  </form>
+
+  <form id="fGruenden">
+    <h2>Neue Familie anlegen</h2>
+    <label for="gFamilie">Name der Familie</label>
+    <input id="gFamilie" maxlength="40" autocomplete="off" required>
+    <label for="gName">Dein Name</label>
+    <input id="gName" maxlength="20" autocomplete="given-name" required>
+    <button class="haupt">Familie anlegen</button>
+  </form>
+  <p class="fehler" id="startFehler" role="alert"></p>
+</main>
+
+<div id="app" hidden>
+  <p id="offline" role="status" hidden></p>
+
+  <main id="s-liste">
+    <header class="woche">
+      <button type="button" id="wZurueck" aria-label="Vorherige Woche"><svg><use href="#i-links"/></svg></button>
+      <div><h1 id="wTitel"></h1><p id="wDaten"></p></div>
+      <button type="button" id="wVor" aria-label="Nächste Woche"><svg><use href="#i-rechts"/></svg></button>
+    </header>
+    <div class="stand"><p id="standText"></p><div class="balken"><i id="balken"></i></div></div>
+    <div id="offen"></div>
+    <details id="fertigBox"><summary id="fertigTitel"></summary><ul class="karte" id="fertig"></ul></details>
+  </main>
+
+  <main id="s-jede" hidden>
+    <h1>Jede Woche</h1>
+    <p class="hinweis">Diese Sachen stehen jede Woche automatisch auf der Liste.</p>
+    <ul class="karte" id="jedeListe"></ul>
+  </main>
+
+  <main id="s-familie" hidden>
+    <h1 id="famName"></h1>
+    <ul class="karte" id="famListe"></ul>
+    <h2>Jemanden einladen</h2>
+    <p class="hinweis">Schick den Link zum Beispiel per WhatsApp. Wer ihn hat, kann die Liste sehen und ändern.</p>
+    <button type="button" class="haupt" id="teilen">Einladung verschicken</button>
+    <p class="hinweis">Oder diesen Code in der App eingeben:</p>
+    <p class="code" id="famCode"></p>
+    <h2>Auf den Startbildschirm</h2>
+    <p class="hinweis"><b>iPhone:</b> in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Beim ersten Öffnen dort den Familien-Code eingeben.</p>
+    <p class="hinweis"><b>Samsung:</b> den Link in Chrome öffnen, auf ⋮ tippen, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>
+    <button type="button" class="leise" id="abmelden">Auf diesem Handy abmelden</button>
+  </main>
+
+  <button type="button" id="plus"><svg><use href="#i-plus"/></svg>Hinzufügen</button>
+  <nav aria-label="Bereiche">
+    <a href="#liste"><svg><use href="#i-liste"/></svg>Liste</a>
+    <a href="#jede"><svg><use href="#i-jede"/></svg>Jede Woche</a>
+    <a href="#familie"><svg><use href="#i-familie"/></svg>Familie</a>
+  </nav>
+</div>
+
+<dialog id="dArtikel" aria-labelledby="aTitel">
+  <form id="fArtikel" method="dialog">
+    <div class="kopf"><h2 id="aTitel"></h2><button type="button" class="zu" aria-label="Schließen"><svg><use href="#i-zu"/></svg></button></div>
+    <label for="aName">Was fehlt?</label>
+    <input id="aName" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="z. B. 2 l Milch" required>
+    <p class="hinweis" id="aMeldung" role="status"></p>
+    <div class="chips" id="aOft"></div>
+    <div class="zwei">
+      <div><label for="aMenge">Menge</label><input id="aMenge" maxlength="30" autocomplete="off"></div>
+      <div><label for="aWer">Wer besorgt es?</label><select id="aWer"></select></div>
+    </div>
+    <label for="aKat">Abteilung</label>
+    <select id="aKat"></select>
+    <label class="schalter"><input type="checkbox" id="aJede"><span>Jede Woche auf die Liste</span></label>
+    <button class="haupt" id="aOk"></button>
+    <button type="button" class="leise rot" id="aWeg">Von der Liste löschen</button>
+  </form>
+</dialog>
+
+<dialog id="dFrage" aria-labelledby="qTitel">
+  <form method="dialog">
+    <h2 id="qTitel"></h2><p id="qText"></p>
+    <button class="haupt" value="ja" id="qJa"></button>
+    <button class="leise" value="nein">Abbrechen</button>
+  </form>
+</dialog>
+
+<svg hidden>
+  <symbol id="i-links" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-rechts" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-zu" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-haken" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path d="M4 6.5l1.5 1.5L8 5M4 16.5L5.500 18 8 15M12 7h8M12 17h8"/></symbol>
+  <symbol id="i-jede" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/></symbol>
+  <symbol id="i-familie" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.300a6.500 6.500 0 0 1 3.500 5.700"/></symbol>
+</svg>
+
+<script src="config.js"></script>
+<script src="kern.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
