@@ -10,6 +10,8 @@ Der gemeinsame Einkaufsplan der Familie, fürs iPhone und für Android (Samsung)
 
 ## Einrichten (einmalig)
 
+Die Schritte 1 und 2 sind erledigt: Die Daten liegen im Supabase-Projekt „Karteikarten-App“ (`ydsyvtpqgobligxjvpop`) in den Tabellen `ek_*`.
+
 1. **Datenbank:** In Supabase im *SQL Editor* den Inhalt von [`supabase/setup.sql`](supabase/setup.sql) ausführen.
 2. **Verbinden:** Projekt-URL und *Publishable key* (Supabase → *Settings → API Keys*) in [`config.js`](config.js) eintragen.
 3. **Online stellen:** GitHub → *Settings → Pages → Deploy from a branch*, Branch wählen, Ordner `/ (root)`.
